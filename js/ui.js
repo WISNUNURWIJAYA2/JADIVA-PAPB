@@ -85,8 +85,8 @@ export function renderHomeSchedules(container, schedules) {
       return `
       <article class="w-[288px] shrink-0 snap-start bg-surface-container text-on-surface-container rounded-lg ${
         isPrimaryCard
-          ? "border-2 border-primary shadow-[0_4px_14px_-2px_rgba(30,64,175,0.12)]"
-          : "border border-outline-variant shadow-[0_2px_10px_-2px_rgba(15,23,42,0.06)]"
+          ? "border-2 border-primary shadow-[0_4px_14px_-2px_rgba(107,15,26,0.14)]"
+          : "border border-outline-variant shadow-[0_2px_10px_-2px_rgba(43,10,15,0.08)]"
       } p-4 flex flex-col justify-between gap-3">
         <div class="flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">${badgeHtml}</div>
@@ -128,7 +128,7 @@ export function renderHomeAnnouncements(container, announcements, bookmarkedIds,
       const isSaved = bookmarkedIds.has(item.id);
       const badgeClass = CATEGORY_BADGES[item.category] || "bg-surface-container-low text-on-surface-variant";
       return `
-      <article class="bg-surface-container text-on-surface-container rounded-lg border border-outline-variant p-4 shadow-[0_2px_10px_-2px_rgba(15,23,42,0.06)] flex flex-col gap-2">
+      <article class="bg-surface-container text-on-surface-container rounded-lg border border-outline-variant p-4 shadow-[0_2px_10px_-2px_rgba(43,10,15,0.08)] flex flex-col gap-2">
         <div class="flex items-center justify-between gap-2">
           <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClass}">
             ${escapeHtml(item.category)}
@@ -239,15 +239,15 @@ export function renderSchedules(container, schedules, onDelete) {
         <div class="relative flex items-start gap-3">
           <div class="relative z-10 mt-5 w-6 h-6 rounded-full ${
             isHighlighted
-              ? "bg-primary-container border-2 border-primary"
+              ? "bg-primary-container border-2 border-accent"
               : "bg-surface-container border-2 border-outline"
           } flex items-center justify-center shrink-0" aria-hidden="true">
-            <span class="w-2 h-2 rounded-full ${isHighlighted ? "bg-emerald-online" : "bg-outline"}"></span>
+            <span class="w-2 h-2 rounded-full ${isHighlighted ? "bg-primary" : "bg-outline"}"></span>
           </div>
           <article class="flex-1 min-w-0 bg-surface-container text-on-surface-container rounded-lg ${
             isHighlighted
-              ? "border-2 border-primary shadow-[0_4px_14px_-2px_rgba(30,64,175,0.12)]"
-              : "border border-outline-variant shadow-[0_2px_10px_-2px_rgba(15,23,42,0.06)]"
+              ? "border-2 border-primary shadow-[0_4px_14px_-2px_rgba(107,15,26,0.14)]"
+              : "border border-outline-variant shadow-[0_2px_10px_-2px_rgba(43,10,15,0.08)]"
           } p-4 flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
               <span class="inline-flex items-center gap-1.5 ${isHighlighted ? "text-primary" : "text-on-surface-variant"} font-mono text-xs font-medium tabular-nums">
@@ -312,7 +312,7 @@ export function renderAnnouncements(container, announcements, bookmarkedIds, onT
       const badgeClass = CATEGORY_BADGES[item.category] || "bg-surface-container-low text-on-surface-variant";
 
       return `
-      <article class="rounded-lg border border-outline-variant bg-surface-container p-4 shadow-[0_2px_10px_-2px_rgba(15,23,42,0.06)] flex flex-col gap-2">
+      <article class="rounded-lg border border-outline-variant bg-surface-container p-4 shadow-[0_2px_10px_-2px_rgba(43,10,15,0.08)] flex flex-col gap-2">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeClass}">
@@ -363,7 +363,7 @@ export function renderSavedAnnouncements(container, bookmarks, onToggleBookmark)
     .map((item) => {
       const badgeClass = CATEGORY_BADGES[item.category] || "bg-surface-container-low text-on-surface-variant";
       return `
-      <article class="bg-surface-container text-on-surface-container rounded-lg border border-outline-variant p-4 shadow-[0_2px_10px_-2px_rgba(15,23,42,0.06)] flex flex-col gap-2">
+      <article class="bg-surface-container text-on-surface-container rounded-lg border border-outline-variant p-4 shadow-[0_2px_10px_-2px_rgba(43,10,15,0.08)] flex flex-col gap-2">
         <div class="flex items-center justify-between gap-2">
           <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClass}">
             ${escapeHtml(item.category)}
@@ -419,7 +419,7 @@ export function renderTasks(container, tasks, onToggle, onDelete) {
 
       return `
       <article class="flex items-start gap-2 rounded-lg border border-outline-variant p-3.5 ${
-        done ? "bg-surface-container-low" : "bg-surface-container shadow-[0_2px_10px_-2px_rgba(15,23,42,0.06)]"
+        done ? "bg-surface-container-low" : "bg-surface-container shadow-[0_2px_10px_-2px_rgba(43,10,15,0.08)]"
       }">
         <button
           type="button"

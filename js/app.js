@@ -33,7 +33,8 @@ const state = {
   bookmarks: [],
   bookmarkedIds: new Set(),
   deferredInstallPrompt: null,
-  activeContact: null
+  activeContact: null,
+  simulatedOffline: null
 };
 
 const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
@@ -46,19 +47,47 @@ function formatIndonesianDate(date) {
   return `${DAY_NAMES[date.getDay()]}, ${date.getDate()} ${MONTH_NAMES[date.getMonth()]} ${date.getFullYear()}`;
 }
 
+function isAppOnline() {
+  if (state.simulatedOffline !== null) {
+    return !state.simulatedOffline;
+  }
+  return navigator.onLine;
+}
+
 function updateNetworkStatus(showBannerToast = false) {
-  const badge = document.getElementById("network-status");
+  const toggleBtn = document.getElementById("network-status");
+  const label = document.getElementById("network-status-label");
+  const thumb = document.getElementById("network-status-thumb");
+  const dot = document.getElementById("network-status-dot");
   const banner = document.getElementById("network-banner");
   const bannerText = document.getElementById("network-banner-text");
-  const isOnline = navigator.onLine;
+  const isOnline = isAppOnline();
 
-  if (badge) {
-    badge.innerHTML = isOnline
-      ? `<svg class="w-4 h-4 text-emerald-online shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Mode Online</span>`
-      : `<svg class="w-4 h-4 text-amber-deadline shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Mode Offline</span>`;
-    badge.className = isOnline
-      ? "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-status-online-container text-on-status-online-container text-xs font-semibold whitespace-nowrap"
-      : "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-status-deadline-container text-on-status-deadline-container text-xs font-semibold whitespace-nowrap";
+  if (toggleBtn && label && thumb && dot) {
+    toggleBtn.setAttribute("aria-checked", String(isOnline));
+    toggleBtn.setAttribute(
+      "aria-label",
+      isOnline
+        ? "Status jaringan: online. Ketuk untuk simulasi mode offline"
+        : "Status jaringan: offline. Ketuk untuk simulasi mode online"
+    );
+
+    toggleBtn.classList.toggle("bg-emerald-600", isOnline);
+    toggleBtn.classList.toggle("bg-red-600", !isOnline);
+
+    label.textContent = isOnline ? "online" : "offline";
+    label.classList.toggle("justify-start", isOnline);
+    label.classList.toggle("pl-2", isOnline);
+    label.classList.toggle("justify-end", !isOnline);
+    label.classList.toggle("pr-2", !isOnline);
+
+    thumb.classList.toggle("translate-x-[52px]", isOnline);
+    thumb.classList.toggle("border-emerald-300", isOnline);
+    thumb.classList.toggle("translate-x-0", !isOnline);
+    thumb.classList.toggle("border-red-300", !isOnline);
+
+    dot.classList.toggle("bg-emerald-600", isOnline);
+    dot.classList.toggle("bg-red-600", !isOnline);
   }
 
   if (banner && bannerText) {
@@ -85,7 +114,7 @@ function switchTab(tabName) {
   document.querySelectorAll("[data-nav-tab]").forEach((btn) => {
     const isActive = btn.dataset.navTab === tabName;
     btn.setAttribute("aria-current", isActive ? "page" : "false");
-    btn.classList.toggle("text-primary", isActive);
+    btn.classList.toggle("text-secondary", isActive);
     btn.classList.toggle("text-on-surface-variant", !isActive);
   });
 }
@@ -96,7 +125,7 @@ function switchTugasSubTab(subTab) {
     const active = tab.dataset.tugasTab === subTab;
     tab.setAttribute("aria-selected", String(active));
     tab.classList.toggle("bg-surface-container", active);
-    tab.classList.toggle("text-primary", active);
+    tab.classList.toggle("text-secondary", active);
     tab.classList.toggle("shadow-sm", active);
     tab.classList.toggle("text-on-surface-variant", !active);
   });
@@ -198,6 +227,12 @@ async function syncBookmarksAndRender() {
 }
 
 async function loadAnnouncements() {
+  if (!isAppOnline()) {
+    state.announcements = await getAllBookmarks();
+    await syncBookmarksAndRender();
+    return;
+  }
+
   try {
     const response = await fetch("./data/announcements.json");
     if (response.ok) {
@@ -353,7 +388,7 @@ function bindEvents() {
         const active = chip.dataset.dayFilter === state.activeDay;
         chip.setAttribute("aria-selected", String(active));
         chip.className = active
-          ? "inline-flex items-center justify-center min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+          ? "inline-flex items-center justify-center min-h-[44px] px-4 rounded-full bg-secondary text-on-secondary text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
           : "inline-flex items-center justify-center min-h-[44px] px-4 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-primary-container hover:text-on-primary-container text-xs font-semibold whitespace-nowrap shrink-0 transition-colors";
       });
       await refreshSchedules();
@@ -440,7 +475,7 @@ function bindEvents() {
         const active = chip.dataset.categoryFilter === state.activeCategory;
         chip.setAttribute("aria-selected", String(active));
         chip.className = active
-          ? "inline-flex items-center justify-center min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+          ? "inline-flex items-center justify-center min-h-[44px] px-4 rounded-full bg-secondary text-on-secondary text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
           : "inline-flex items-center justify-center min-h-[44px] px-4 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-primary-container hover:text-on-primary-container text-xs font-semibold whitespace-nowrap shrink-0 transition-colors";
       });
       refreshCampusInfoUI();
@@ -527,8 +562,28 @@ function bindEvents() {
     showToast("KampusKu siap digunakan dari layar utama.");
   });
 
-  window.addEventListener("online", () => updateNetworkStatus(true));
-  window.addEventListener("offline", () => updateNetworkStatus(true));
+  // Manual pill toggle simulation + real browser network sync
+  document.getElementById("network-status")?.addEventListener("click", async () => {
+    const currentlyOnline = isAppOnline();
+    state.simulatedOffline = currentlyOnline;
+    updateNetworkStatus(true);
+    await loadAnnouncements();
+    await refreshHome();
+  });
+
+  window.addEventListener("online", async () => {
+    state.simulatedOffline = null;
+    updateNetworkStatus(true);
+    await loadAnnouncements();
+    await refreshHome();
+  });
+
+  window.addEventListener("offline", async () => {
+    state.simulatedOffline = null;
+    updateNetworkStatus(true);
+    await loadAnnouncements();
+    await refreshHome();
+  });
 }
 
 async function initApp() {
