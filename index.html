@@ -88,9 +88,9 @@
             </button>
 
             <button
+              id="bell-notif-btn"
               type="button"
-              data-jump-tab="campus-info"
-              aria-label="Buka Pengumuman Kampus"
+              aria-label="Pengingat jadwal dan tugas via notifikasi"
               class="relative inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full bg-surface-container text-on-surface hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors"
             >
               <svg class="w-5 h-5" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -359,92 +359,14 @@
               <span id="contact-count" class="text-xs font-semibold text-on-surface-variant">4 Layanan</span>
             </div>
 
-            <div class="bg-surface-container rounded-lg border border-outline-variant shadow-sm divide-y divide-outline-variant overflow-hidden">
-              <article data-contact-row class="flex items-center justify-between gap-3 px-4 py-3.5">
-                <div class="flex flex-col gap-0.5 min-w-0">
-                  <h3 class="text-sm font-semibold text-on-surface">BAAK (Administrasi Akademik)</h3>
-                  <p class="text-xs text-on-surface-variant">Layanan KRS, Transkrip &amp; Jadwal</p>
-                </div>
-                <button
-                  type="button"
-                  data-contact-unit="BAAK (Administrasi Akademik)"
-                  data-contact-desc="Layanan KRS, Transkrip & Jadwal"
-                  data-contact-phone="+62231486200"
-                  data-contact-phone-display="+62 231 486200"
-                  data-contact-email="baak@stikompoltek.ac.id"
-                  class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-md bg-status-online-container text-on-status-online-container hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors shrink-0"
-                >
-                  <svg class="w-4 h-4 text-emerald-online shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                  </svg>
-                  <span class="text-xs font-semibold whitespace-nowrap">Hubungi</span>
-                </button>
-              </article>
-
-              <article data-contact-row class="flex items-center justify-between gap-3 px-4 py-3.5">
-                <div class="flex flex-col gap-0.5 min-w-0">
-                  <h3 class="text-sm font-semibold text-on-surface">Bagian Keuangan &amp; Kemahasiswaan</h3>
-                  <p class="text-xs text-on-surface-variant">Informasi Pembayaran &amp; Beasiswa</p>
-                </div>
-                <button
-                  type="button"
-                  data-contact-unit="Bagian Keuangan & Kemahasiswaan"
-                  data-contact-desc="Informasi Pembayaran & Beasiswa"
-                  data-contact-phone="+62231486201"
-                  data-contact-phone-display="+62 231 486201"
-                  data-contact-email="keuangan@stikompoltek.ac.id"
-                  class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-md bg-status-online-container text-on-status-online-container hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors shrink-0"
-                >
-                  <svg class="w-4 h-4 text-emerald-online shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                  </svg>
-                  <span class="text-xs font-semibold whitespace-nowrap">Hubungi</span>
-                </button>
-              </article>
-
-              <article data-contact-row class="flex items-center justify-between gap-3 px-4 py-3.5">
-                <div class="flex flex-col gap-0.5 min-w-0">
-                  <h3 class="text-sm font-semibold text-on-surface">UPT Lab Komputer</h3>
-                  <p class="text-xs text-on-surface-variant">Peminjaman Ruang &amp; Infrastruktur</p>
-                </div>
-                <button
-                  type="button"
-                  data-contact-unit="UPT Lab Komputer"
-                  data-contact-desc="Peminjaman Ruang & Infrastruktur"
-                  data-contact-phone="+62231486202"
-                  data-contact-phone-display="+62 231 486202"
-                  data-contact-email="labkom@stikompoltek.ac.id"
-                  class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-md bg-status-online-container text-on-status-online-container hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors shrink-0"
-                >
-                  <svg class="w-4 h-4 text-emerald-online shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                  </svg>
-                  <span class="text-xs font-semibold whitespace-nowrap">Hubungi</span>
-                </button>
-              </article>
-
-              <article data-contact-row class="flex items-center justify-between gap-3 px-4 py-3.5">
-                <div class="flex flex-col gap-0.5 min-w-0">
-                  <h3 class="text-sm font-semibold text-on-surface">Perpustakaan &amp; Repositori</h3>
-                  <p class="text-xs text-on-surface-variant">Bebas Pustaka &amp; Jurnal Akademik</p>
-                </div>
-                <button
-                  type="button"
-                  data-contact-unit="Perpustakaan & Repositori"
-                  data-contact-desc="Bebas Pustaka & Jurnal Akademik"
-                  data-contact-phone="+62231486203"
-                  data-contact-phone-display="+62 231 486203"
-                  data-contact-email="perpustakaan@stikompoltek.ac.id"
-                  class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-md bg-status-online-container text-on-status-online-container hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors shrink-0"
-                >
-                  <svg class="w-4 h-4 text-emerald-online shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                  </svg>
-                  <span class="text-xs font-semibold whitespace-nowrap">Hubungi</span>
-                </button>
-              </article>
-            </div>
+            <div id="contact-list" class="bg-surface-container rounded-lg border border-outline-variant shadow-sm divide-y divide-outline-variant overflow-hidden"></div>
           </section>
+
+          <!-- Empty State Pencarian Info Kampus -->
+          <div id="campus-empty-state" class="hidden rounded-lg border border-dashed border-outline bg-surface-container p-6 text-center text-on-surface-variant">
+            <p class="text-sm font-semibold text-on-surface">Informasi atau kontak tidak ditemukan</p>
+            <p class="mt-1 text-xs">Coba gunakan kata kunci pencarian atau kategori filter lainnya.</p>
+          </div>
         </div>
       </section>
 
@@ -556,9 +478,10 @@
               <input
                 id="task-due"
                 name="dueDate"
-                type="date"
+                type="text"
                 required
-                class="mt-1 min-h-[44px] w-full rounded-md border border-outline-variant bg-surface px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none"
+                placeholder="Hari, Tanggal, Tahun"
+                class="mt-1 min-h-[44px] w-full rounded-md border border-outline-variant bg-surface px-3 py-2 text-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
               />
             </div>
             <div>

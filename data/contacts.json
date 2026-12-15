@@ -1,0 +1,34 @@
+[
+  {
+    "id": "baak",
+    "unit": "BAAK (Administrasi Akademik)",
+    "description": "Layanan KRS, Transkrip & Jadwal",
+    "phone": "+62231486200",
+    "phoneDisplay": "+62 231 486200",
+    "email": "baak@stikompoltek.ac.id"
+  },
+  {
+    "id": "keuangan",
+    "unit": "Bagian Keuangan & Kemahasiswaan",
+    "description": "Informasi Pembayaran & Beasiswa",
+    "phone": "+62231486201",
+    "phoneDisplay": "+62 231 486201",
+    "email": "keuangan@stikompoltek.ac.id"
+  },
+  {
+    "id": "labkom",
+    "unit": "UPT Lab Komputer",
+    "description": "Peminjaman Ruang & Infrastruktur",
+    "phone": "+62231486202",
+    "phoneDisplay": "+62 231 486202",
+    "email": "labkom@stikompoltek.ac.id"
+  },
+  {
+    "id": "perpustakaan",
+    "unit": "Perpustakaan & Repositori",
+    "description": "Bebas Pustaka & Jurnal Akademik",
+    "phone": "+62231486203",
+    "phoneDisplay": "+62 231 486203",
+    "email": "perpustakaan@stikompoltek.ac.id"
+  }
+]

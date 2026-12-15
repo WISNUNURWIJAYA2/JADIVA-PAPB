@@ -10,20 +10,23 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
-const SHORT_MONTHS = [
-  "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-  "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
-];
+const FULL_ID_DATE_FORMATTER = new Intl.DateTimeFormat("id-ID", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric"
+});
 
-function formatShortDate(dateStr) {
+export function formatFullIndonesianDate(dateStr) {
   if (!dateStr) return "";
-  const parts = dateStr.split("-");
+  const parts = String(dateStr).split("-");
   if (parts.length !== 3) return dateStr;
-  const year = parts[0];
-  const monthIdx = Number(parts[1]) - 1;
+  const year = Number(parts[0]);
+  const month = Number(parts[1]) - 1;
   const day = Number(parts[2]);
-  if (Number.isNaN(monthIdx) || monthIdx < 0 || monthIdx > 11) return dateStr;
-  return `${day} ${SHORT_MONTHS[monthIdx]} ${year}`;
+  const date = new Date(year, month, day);
+  if (Number.isNaN(date.getTime())) return dateStr;
+  return FULL_ID_DATE_FORMATTER.format(date);
 }
 
 const ICONS = {
@@ -32,6 +35,7 @@ const ICONS = {
   user: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
   trash: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
   calendar: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  phone: `<svg class="w-4 h-4 text-emerald-online shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
   check: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`,
   bookmark: (filled) =>
     `<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`
@@ -57,8 +61,8 @@ export function renderHomeSchedules(container, schedules) {
   if (!schedules.length) {
     container.innerHTML = `
       <article class="w-full rounded-lg border border-dashed border-outline bg-surface-container p-5 text-center text-on-surface-variant">
-        <p class="text-sm font-semibold text-on-surface">Tidak ada jadwal kuliah hari ini.</p>
-        <p class="mt-1 text-xs">Buka tab Jadwal untuk melihat mata kuliah di hari lain.</p>
+        <p class="text-sm font-semibold text-on-surface">Tidak ada jadwal kuliah hari ini</p>
+        <p class="mt-1 text-xs">Buka tab Jadwal untuk melihat atau menambahkan jadwal perkuliahan.</p>
       </article>
     `;
     return;
@@ -172,37 +176,38 @@ export function renderHomeTasks(container, tasks, onToggle) {
     .slice(0, 3)
     .map((task) => {
       const done = Boolean(task.isCompleted);
+      const formattedDue = formatFullIndonesianDate(task.dueDate);
       return `
-      <div class="flex items-center justify-between gap-3 min-h-[56px] px-4 py-3 ${
+      <div class="flex items-start gap-3 min-h-[56px] px-4 py-3 ${
         done ? "bg-surface-container-low" : "bg-surface-container"
       }">
-        <div class="flex items-center gap-3 min-w-0 flex-1">
-          <button
-            type="button"
-            data-home-toggle-task="${task.id}"
-            data-current-status="${task.isCompleted}"
-            aria-label="Tandai tugas ${escapeHtml(task.title)} ${done ? "belum selesai" : "selesai"}"
-            class="inline-flex min-h-[44px] min-w-[44px] -ml-2 shrink-0 items-center justify-center rounded-full"
-          >
-            <span class="w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${
-              done ? "border-primary bg-primary text-on-primary" : "border-outline bg-surface-container text-transparent hover:border-primary"
-            }">
-              ${ICONS.check}
-            </span>
-          </button>
+        <button
+          type="button"
+          data-home-toggle-task="${task.id}"
+          data-current-status="${task.isCompleted}"
+          aria-label="Tandai tugas ${escapeHtml(task.title)} ${done ? "belum selesai" : "selesai"}"
+          class="inline-flex min-h-[44px] min-w-[44px] -ml-2 -mt-1.5 shrink-0 items-center justify-center rounded-full"
+        >
+          <span class="w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${
+            done ? "border-primary bg-primary text-on-primary" : "border-outline bg-surface-container text-transparent hover:border-primary"
+          }">
+            ${ICONS.check}
+          </span>
+        </button>
+        <div class="min-w-0 flex-1 flex flex-col gap-1.5 pt-0.5">
           <span class="text-sm leading-snug ${
             done ? "line-through text-on-surface-variant font-normal" : "text-on-surface font-semibold"
           }">
             ${escapeHtml(task.title)}
           </span>
+          <span class="inline-flex items-center self-start px-2.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${
+            done
+              ? "bg-status-online-container text-on-status-online-container"
+              : "bg-status-deadline-container text-on-status-deadline-container"
+          }">
+            ${done ? "Selesai" : escapeHtml(formattedDue)}
+          </span>
         </div>
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums whitespace-nowrap shrink-0 ${
-          done
-            ? "bg-status-online-container text-on-status-online-container"
-            : "bg-status-deadline-container text-on-status-deadline-container"
-        }">
-          ${done ? "Selesai" : escapeHtml(formatShortDate(task.dueDate))}
-        </span>
       </div>
     `;
     })
@@ -319,7 +324,7 @@ export function renderAnnouncements(container, announcements, bookmarkedIds, onT
               ${escapeHtml(item.category)}
             </span>
             <time class="font-mono text-xs text-on-surface-variant tabular-nums" datetime="${escapeHtml(item.date)}">
-              ${escapeHtml(formatShortDate(item.date))}
+              ${escapeHtml(formatFullIndonesianDate(item.date))}
             </time>
           </div>
           <button
@@ -446,9 +451,9 @@ export function renderTasks(container, tasks, onToggle, onDelete) {
             ${
               done
                 ? ""
-                : `<span class="inline-flex items-center gap-1 font-mono text-xs text-on-surface-variant tabular-nums">
+                : `<span class="inline-flex items-center gap-1 text-xs text-on-surface-variant">
                     ${ICONS.calendar}
-                    <span>${escapeHtml(formatShortDate(task.dueDate))}</span>
+                    <span>${escapeHtml(formatFullIndonesianDate(task.dueDate))}</span>
                   </span>`
             }
           </div>
@@ -476,6 +481,41 @@ export function renderTasks(container, tasks, onToggle, onDelete) {
   container.querySelectorAll("[data-delete-task]").forEach((btn) => {
     btn.addEventListener("click", () => {
       onDelete(Number(btn.dataset.deleteTask));
+    });
+  });
+}
+
+export function renderContacts(container, contacts, onSelectContact) {
+  if (!contacts.length) {
+    container.innerHTML = "";
+    return;
+  }
+
+  container.innerHTML = contacts
+    .map(
+      (contact) => `
+      <article data-contact-row class="flex items-center justify-between gap-3 px-4 py-3.5">
+        <div class="flex flex-col gap-0.5 min-w-0">
+          <h3 class="text-sm font-semibold text-on-surface">${escapeHtml(contact.unit)}</h3>
+          <p class="text-xs text-on-surface-variant">${escapeHtml(contact.description)}</p>
+        </div>
+        <button
+          type="button"
+          data-contact-id="${escapeHtml(contact.id)}"
+          class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-md bg-status-online-container text-on-status-online-container hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors shrink-0"
+        >
+          ${ICONS.phone}
+          <span class="text-xs font-semibold whitespace-nowrap">Hubungi</span>
+        </button>
+      </article>
+    `
+    )
+    .join("");
+
+  container.querySelectorAll("[data-contact-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const selected = contacts.find((c) => c.id === btn.dataset.contactId);
+      if (selected) onSelectContact(selected);
     });
   });
 }

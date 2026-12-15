@@ -59,6 +59,7 @@ img,video{max-width:100%;height:auto}
 .justify-center{justify-content:center}
 .justify-between{justify-content:space-between}
 .justify-end{justify-content:flex-end}
+.self-start{align-self:flex-start}
 
 .overflow-hidden{overflow:hidden}
 .overflow-x-auto{overflow-x:auto}

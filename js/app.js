@@ -19,8 +19,45 @@ import {
   renderAnnouncements,
   renderSavedAnnouncements,
   renderTasks,
+  renderContacts,
+  formatFullIndonesianDate,
   showToast
 } from "./ui.js";
+
+const DEFAULT_CONTACTS = [
+  {
+    id: "baak",
+    unit: "BAAK (Administrasi Akademik)",
+    description: "Layanan KRS, Transkrip & Jadwal",
+    phone: "+62231486200",
+    phoneDisplay: "+62 231 486200",
+    email: "baak@stikompoltek.ac.id"
+  },
+  {
+    id: "keuangan",
+    unit: "Bagian Keuangan & Kemahasiswaan",
+    description: "Informasi Pembayaran & Beasiswa",
+    phone: "+62231486201",
+    phoneDisplay: "+62 231 486201",
+    email: "keuangan@stikompoltek.ac.id"
+  },
+  {
+    id: "labkom",
+    unit: "UPT Lab Komputer",
+    description: "Peminjaman Ruang & Infrastruktur",
+    phone: "+62231486202",
+    phoneDisplay: "+62 231 486202",
+    email: "labkom@stikompoltek.ac.id"
+  },
+  {
+    id: "perpustakaan",
+    unit: "Perpustakaan & Repositori",
+    description: "Bebas Pustaka & Jurnal Akademik",
+    phone: "+62231486203",
+    phoneDisplay: "+62 231 486203",
+    email: "perpustakaan@stikompoltek.ac.id"
+  }
+];
 
 const state = {
   activeTab: "home",
@@ -30,6 +67,7 @@ const state = {
   taskFilter: "all", // 'all' | 'pending' | 'done'
   searchQuery: "",
   announcements: [],
+  contacts: [...DEFAULT_CONTACTS],
   bookmarks: [],
   bookmarkedIds: new Set(),
   deferredInstallPrompt: null,
@@ -246,19 +284,48 @@ async function loadAnnouncements() {
   await syncBookmarksAndRender();
 }
 
+function openContactModal(contact) {
+  const contactModal = document.getElementById("contact-modal");
+  state.activeContact = contact;
+  document.getElementById("modal-contact-title").textContent = contact.unit;
+  document.getElementById("modal-contact-desc").textContent = contact.description;
+  document.getElementById("modal-contact-email").textContent = contact.email;
+  document.getElementById("modal-contact-phone-display").textContent = contact.phoneDisplay;
+  document.getElementById("modal-contact-tel").setAttribute("href", `tel:${contact.phone}`);
+  const waDigits = contact.phone.replace(/\D/g, "");
+  document.getElementById("modal-contact-wa").setAttribute("href", `https://wa.me/${waDigits}`);
+  contactModal?.classList.remove("hidden");
+}
+
+async function loadContacts() {
+  try {
+    const response = await fetch("./data/contacts.json");
+    if (response.ok) {
+      state.contacts = await response.json();
+    }
+  } catch {
+    state.contacts = [...DEFAULT_CONTACTS];
+  }
+  refreshCampusInfoUI();
+}
+
 function refreshCampusInfoUI() {
   const annContainer = document.getElementById("announcement-list");
+  const contactContainer = document.getElementById("contact-list");
   const secPengumuman = document.getElementById("section-pengumuman");
   const secKontak = document.getElementById("section-kontak");
   const contactCount = document.getElementById("contact-count");
+  const emptyState = document.getElementById("campus-empty-state");
   const query = state.searchQuery.trim().toLowerCase();
+
+  let visibleAnnCount = 0;
+  let visibleContactCount = 0;
 
   // Filter announcements
   if (annContainer && secPengumuman) {
     if (state.activeCategory === "Kontak") {
       secPengumuman.classList.add("hidden");
     } else {
-      secPengumuman.classList.remove("hidden");
       const filtered = state.announcements.filter((item) => {
         const matchCategory = state.activeCategory === "Semua" || item.category === state.activeCategory;
         const matchQuery =
@@ -266,31 +333,113 @@ function refreshCampusInfoUI() {
           item.title.toLowerCase().includes(query) ||
           (item.summary && item.summary.toLowerCase().includes(query)) ||
           item.content.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query) ||
           (item.author && item.author.toLowerCase().includes(query));
         return matchCategory && matchQuery;
       });
+      visibleAnnCount = filtered.length;
+      secPengumuman.classList.toggle("hidden", visibleAnnCount === 0);
       renderAnnouncements(annContainer, filtered, state.bookmarkedIds, handleToggleBookmark);
     }
   }
 
-  // Filter contact directory rows
-  if (secKontak) {
-    const rows = document.querySelectorAll("[data-contact-row]");
+  // Filter & render contact directory dynamically
+  if (secKontak && contactContainer) {
     const showContactsSection = state.activeCategory === "Semua" || state.activeCategory === "Kontak";
-    let visibleCount = 0;
+    const filteredContacts = showContactsSection
+      ? state.contacts.filter((contact) => {
+          return (
+            !query ||
+            contact.unit.toLowerCase().includes(query) ||
+            contact.description.toLowerCase().includes(query) ||
+            contact.email.toLowerCase().includes(query) ||
+            contact.phoneDisplay.toLowerCase().includes(query)
+          );
+        })
+      : [];
 
-    rows.forEach((row) => {
-      const matchQuery = !query || row.textContent.toLowerCase().includes(query);
-      const visible = showContactsSection && matchQuery;
-      row.classList.toggle("hidden", !visible);
-      if (visible) visibleCount++;
-    });
-
-    secKontak.classList.toggle("hidden", visibleCount === 0);
+    visibleContactCount = filteredContacts.length;
+    secKontak.classList.toggle("hidden", visibleContactCount === 0);
     if (contactCount) {
-      contactCount.textContent = `${visibleCount} Layanan`;
+      contactCount.textContent = `${visibleContactCount} Layanan`;
+    }
+    renderContacts(contactContainer, filteredContacts, openContactModal);
+  }
+
+  if (emptyState) {
+    const isAllEmpty = visibleAnnCount === 0 && visibleContactCount === 0;
+    emptyState.classList.toggle("hidden", !isAllEmpty);
+  }
+}
+
+async function tampilkanNotifikasi(judul, pesan) {
+  if (!("Notification" in window) || Notification.permission !== "granted") {
+    return false;
+  }
+
+  const options = {
+    body: pesan,
+    icon: "./assets/icons/icon-192x192.png",
+    badge: "./assets/icons/icon-192x192.png",
+    tag: "sikampus-reminder"
+  };
+
+  if ("serviceWorker" in navigator) {
+    try {
+      const registration = await navigator.serviceWorker.getRegistration();
+      if (registration && registration.active) {
+        await registration.showNotification(judul, options);
+        return true;
+      }
+    } catch (error) {
+      console.warn("Service Worker notification fallback:", error);
     }
   }
+
+  new Notification(judul, options);
+  return true;
+}
+
+async function buildAcademicReminder() {
+  const now = new Date();
+  const todayDay = DAY_NAMES[now.getDay()];
+  const currentHHMM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+  const [todaySchedules, tasks] = await Promise.all([
+    getSchedulesByDay(todayDay),
+    getAllTasks()
+  ]);
+
+  const upcomingClass =
+    todaySchedules.find((item) => item.timeEnd >= currentHHMM) || todaySchedules[0] || null;
+  const pendingTasks = tasks.filter((task) => !task.isCompleted);
+
+  if (upcomingClass && pendingTasks.length > 0) {
+    return {
+      judul: "Pengingat Jadwal & Tugas KampusKu",
+      pesan: `Hari ini: ${upcomingClass.courseName} (${upcomingClass.timeStart} WIB, ${upcomingClass.room}). Terdapat ${pendingTasks.length} tugas belum selesai.`
+    };
+  }
+
+  if (upcomingClass) {
+    return {
+      judul: `Jadwal Kuliah ${todayDay}`,
+      pesan: `${upcomingClass.courseName} pukul ${upcomingClass.timeStart}–${upcomingClass.timeEnd} WIB di ${upcomingClass.room}.`
+    };
+  }
+
+  if (pendingTasks.length > 0) {
+    const nearest = pendingTasks[0];
+    return {
+      judul: `Ringkasan Tugas (${pendingTasks.length} Belum Selesai)`,
+      pesan: `Tugas terdekat: ${nearest.title} • Tenggat ${formatFullIndonesianDate(nearest.dueDate)}.`
+    };
+  }
+
+  return {
+    judul: "KampusKu Siap Digunakan",
+    pesan: "Tidak ada jadwal kuliah hari ini dan semua tugas sudah selesai."
+  };
 }
 
 async function refreshTasks() {
@@ -399,6 +548,11 @@ function bindEvents() {
   const scheduleForm = document.getElementById("schedule-form");
   const scheduleModal = document.getElementById("schedule-modal");
   document.getElementById("open-schedule-modal")?.addEventListener("click", () => {
+    const todayDay = DAY_NAMES[new Date().getDay()];
+    const daySelect = document.getElementById("sched-day");
+    if (daySelect && todayDay !== "Minggu") {
+      daySelect.value = todayDay;
+    }
     scheduleModal?.classList.remove("hidden");
   });
   document.getElementById("close-schedule-modal")?.addEventListener("click", () => {
@@ -424,10 +578,27 @@ function bindEvents() {
     await Promise.all([refreshSchedules(), refreshHome()]);
   });
 
-  // Task Modal & Filter
+  // Task Modal, Date Placeholder Behavior & Filter
   const taskModal = document.getElementById("task-modal");
   const taskForm = document.getElementById("task-form");
+  const taskDueInput = document.getElementById("task-due");
+
+  taskDueInput?.addEventListener("focus", () => {
+    taskDueInput.type = "date";
+  });
+  taskDueInput?.addEventListener("click", () => {
+    taskDueInput.type = "date";
+  });
+  taskDueInput?.addEventListener("blur", () => {
+    if (!taskDueInput.value) {
+      taskDueInput.type = "text";
+    }
+  });
+
   document.getElementById("open-task-modal")?.addEventListener("click", () => {
+    if (taskDueInput && !taskDueInput.value) {
+      taskDueInput.type = "text";
+    }
     taskModal?.classList.remove("hidden");
   });
   document.getElementById("close-task-modal")?.addEventListener("click", () => {
@@ -444,6 +615,7 @@ function bindEvents() {
       priority: formData.get("priority")
     });
     taskForm.reset();
+    if (taskDueInput) taskDueInput.type = "text";
     taskModal?.classList.add("hidden");
     showToast("Tugas kuliah disimpan.");
     await Promise.all([refreshTasks(), refreshHome()]);
@@ -482,28 +654,31 @@ function bindEvents() {
     });
   });
 
-  // Contact Detail Modal
-  const contactModal = document.getElementById("contact-modal");
-  document.querySelectorAll("[data-contact-unit]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const unit = btn.dataset.contactUnit;
-      const desc = btn.dataset.contactDesc;
-      const phone = btn.dataset.contactPhone;
-      const phoneDisplay = btn.dataset.contactPhoneDisplay;
-      const email = btn.dataset.contactEmail;
-      state.activeContact = { unit, desc, phone, phoneDisplay, email };
+  // Bell Notification Button
+  document.getElementById("bell-notif-btn")?.addEventListener("click", async () => {
+    if (!("Notification" in window)) {
+      showToast("Browser ini tidak mendukung notifikasi lokal.");
+      return;
+    }
 
-      document.getElementById("modal-contact-title").textContent = unit;
-      document.getElementById("modal-contact-desc").textContent = desc;
-      document.getElementById("modal-contact-email").textContent = email;
-      document.getElementById("modal-contact-phone-display").textContent = phoneDisplay;
-      document.getElementById("modal-contact-tel").setAttribute("href", `tel:${phone}`);
-      const waDigits = phone.replace(/\D/g, "");
-      document.getElementById("modal-contact-wa").setAttribute("href", `https://wa.me/${waDigits}`);
+    let permission = Notification.permission;
+    if (permission === "default") {
+      permission = await Notification.requestPermission();
+    }
 
-      contactModal?.classList.remove("hidden");
-    });
+    if (permission === "granted") {
+      const { judul, pesan } = await buildAcademicReminder();
+      await tampilkanNotifikasi(judul, pesan);
+      showToast("Notifikasi pengingat dikirim.");
+    } else if (permission === "denied") {
+      showToast("Izin notifikasi ditolak di pengaturan browser.");
+    } else {
+      showToast("Izin notifikasi belum diberikan.");
+    }
   });
+
+  // Contact Detail Modal close & copy actions
+  const contactModal = document.getElementById("contact-modal");
 
   document.getElementById("close-contact-modal")?.addEventListener("click", () => {
     contactModal?.classList.add("hidden");
@@ -599,8 +774,19 @@ async function initApp() {
   await Promise.all([seedInitialSchedules(), seedInitialTasks()]);
   bindEvents();
   switchTab("home");
-  await Promise.all([refreshSchedules(), loadAnnouncements(), refreshTasks()]);
+  await Promise.all([refreshSchedules(), loadAnnouncements(), loadContacts(), refreshTasks()]);
   await refreshHome();
+
+  // Silent local notification once per session if permission is already granted
+  if (
+    "Notification" in window &&
+    Notification.permission === "granted" &&
+    !sessionStorage.getItem("sikampus_auto_notif_sent")
+  ) {
+    const { judul, pesan } = await buildAcademicReminder();
+    await tampilkanNotifikasi(judul, pesan);
+    sessionStorage.setItem("sikampus_auto_notif_sent", "1");
+  }
 }
 
 document.addEventListener("DOMContentLoaded", initApp);

@@ -77,13 +77,28 @@ export async function seedInitialTasks() {
   localStorage.setItem("sikampus_tasks_seeded", "1");
 }
 
+const DAY_ORDER = {
+  Senin: 1,
+  Selasa: 2,
+  Rabu: 3,
+  Kamis: 4,
+  Jumat: 5,
+  Sabtu: 6,
+  Minggu: 7
+};
+
 export async function getAllSchedules() {
-  return db.schedules.toArray();
+  const all = await db.schedules.toArray();
+  return all.sort((a, b) => {
+    const dayDiff = (DAY_ORDER[a.day] || 99) - (DAY_ORDER[b.day] || 99);
+    if (dayDiff !== 0) return dayDiff;
+    return (a.timeStart || "").localeCompare(b.timeStart || "");
+  });
 }
 
 export async function getSchedulesByDay(day) {
   if (!day || day === "Semua") {
-    return db.schedules.toArray();
+    return getAllSchedules();
   }
   return db.schedules.where("day").equals(day).sortBy("timeStart");
 }
