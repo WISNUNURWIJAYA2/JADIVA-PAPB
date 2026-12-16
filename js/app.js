@@ -93,39 +93,29 @@ function isAppOnline() {
 }
 
 function updateNetworkStatus(showBannerToast = false) {
-  const toggleBtn = document.getElementById("network-status");
+  const statusBtn = document.getElementById("network-status");
   const label = document.getElementById("network-status-label");
-  const thumb = document.getElementById("network-status-thumb");
   const dot = document.getElementById("network-status-dot");
   const banner = document.getElementById("network-banner");
   const bannerText = document.getElementById("network-banner-text");
   const isOnline = isAppOnline();
 
-  if (toggleBtn && label && thumb && dot) {
-    toggleBtn.setAttribute("aria-checked", String(isOnline));
-    toggleBtn.setAttribute(
+  if (statusBtn && label && dot) {
+    statusBtn.setAttribute("aria-checked", String(isOnline));
+    statusBtn.setAttribute(
       "aria-label",
       isOnline
-        ? "Status jaringan: online. Ketuk untuk simulasi mode offline"
-        : "Status jaringan: offline. Ketuk untuk simulasi mode online"
+        ? "Status jaringan: Online. Ketuk untuk simulasi mode Offline"
+        : "Status jaringan: Offline. Ketuk untuk simulasi mode Online"
     );
 
-    toggleBtn.classList.toggle("bg-emerald-600", isOnline);
-    toggleBtn.classList.toggle("bg-red-600", !isOnline);
+    statusBtn.classList.toggle("bg-emerald-600", isOnline);
+    statusBtn.classList.toggle("bg-red-600", !isOnline);
 
-    label.textContent = isOnline ? "online" : "offline";
-    label.classList.toggle("justify-start", isOnline);
-    label.classList.toggle("pl-2", isOnline);
-    label.classList.toggle("justify-end", !isOnline);
-    label.classList.toggle("pr-2", !isOnline);
+    dot.classList.toggle("bg-emerald-200", isOnline);
+    dot.classList.toggle("bg-red-200", !isOnline);
 
-    thumb.classList.toggle("translate-x-[52px]", isOnline);
-    thumb.classList.toggle("border-emerald-300", isOnline);
-    thumb.classList.toggle("translate-x-0", !isOnline);
-    thumb.classList.toggle("border-red-300", !isOnline);
-
-    dot.classList.toggle("bg-emerald-600", isOnline);
-    dot.classList.toggle("bg-red-600", !isOnline);
+    label.textContent = isOnline ? "Online" : "Offline";
   }
 
   if (banner && bannerText) {
@@ -379,9 +369,9 @@ async function tampilkanNotifikasi(judul, pesan) {
 
   const options = {
     body: pesan,
-    icon: "./assets/icons/icon-192x192.png",
-    badge: "./assets/icons/icon-192x192.png",
-    tag: "sikampus-reminder"
+    icon: "./assets/icons/logo.jpeg",
+    badge: "./assets/icons/logo.jpeg",
+    tag: "jadiva-reminder"
   };
 
   if ("serviceWorker" in navigator) {
@@ -416,7 +406,7 @@ async function buildAcademicReminder() {
 
   if (upcomingClass && pendingTasks.length > 0) {
     return {
-      judul: "Pengingat Jadwal & Tugas KampusKu",
+      judul: "Pengingat Jadwal & Tugas JADIVA",
       pesan: `Hari ini: ${upcomingClass.courseName} (${upcomingClass.timeStart} WIB, ${upcomingClass.room}). Terdapat ${pendingTasks.length} tugas belum selesai.`
     };
   }
@@ -437,7 +427,7 @@ async function buildAcademicReminder() {
   }
 
   return {
-    judul: "KampusKu Siap Digunakan",
+    judul: "JADIVA Siap Digunakan",
     pesan: "Tidak ada jadwal kuliah hari ini dan semua tugas sudah selesai."
   };
 }
@@ -726,7 +716,7 @@ function bindEvents() {
       state.deferredInstallPrompt = null;
       updateInstallButtonsVisibility(false);
       if (outcome === "accepted") {
-        showToast("Aplikasi KampusKu berhasil dipasang.");
+        showToast("Aplikasi JADIVA berhasil dipasang.");
       }
     });
   });
@@ -734,7 +724,7 @@ function bindEvents() {
   window.addEventListener("appinstalled", () => {
     state.deferredInstallPrompt = null;
     updateInstallButtonsVisibility(false);
-    showToast("KampusKu siap digunakan dari layar utama.");
+    showToast("JADIVA siap digunakan dari layar utama.");
   });
 
   // Manual pill toggle simulation + real browser network sync
@@ -789,4 +779,22 @@ async function initApp() {
   }
 }
 
+async function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+
+  try {
+    await navigator.serviceWorker.register("./sw.js");
+  } catch (error) {
+    console.warn("Gagal mendaftarkan Service Worker:", error);
+  }
+}
+
 document.addEventListener("DOMContentLoaded", initApp);
+window.addEventListener("load", registerServiceWorker);

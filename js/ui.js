@@ -1,5 +1,5 @@
 /**
- * DOM rendering helpers for KampusKu PWA.
+ * DOM rendering helpers for JADIVA PWA.
  * Matches the visual design tokens of the mockups using semantic HTML5,
  * inline Lucide-style SVG icons, safe text escaping, and >=44x44px touch targets.
  */
@@ -44,8 +44,8 @@ const ICONS = {
 const CATEGORY_BADGES = {
   Akademik: "bg-primary-container text-on-primary-container",
   Kemahasiswaan: "bg-secondary-container text-on-secondary-container",
-  Beasiswa: "bg-status-deadline-container text-on-status-deadline-container",
-  Keuangan: "bg-status-deadline-container text-on-status-deadline-container"
+  Beasiswa: "bg-primary-container text-on-primary-container",
+  Keuangan: "bg-secondary-container text-on-secondary-container"
 };
 
 function isClassActiveNow(timeStart, timeEnd) {
